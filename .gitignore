@@ -1,0 +1,14 @@
+/target
+**/*.rs.bk
+
+# The dataset is a point-in-time snapshot and is not redistributed.
+cells.json
+/ko/
+snapshots/
+*.parquet
+*.arrow
+
+# Local working queue / scratch output.
+NEXT.md
+NEXT-archive.md
+/out/
