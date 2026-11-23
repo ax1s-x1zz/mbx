@@ -40,7 +40,9 @@ curl -sSL -o cells.json https://mathbench.ai/ko/cells.json
 ## 코드 관례
 
 - edition 2024, `rust-version = 1.88`.
-- 의존성 최소화. 현재: `anyhow`, `clap`, `polars`, `serde`, `serde_json`, `sha2`.
+- 의존성 최소화. 현재: `anyhow`, `clap`, `polars`, `serde`, `serde_json`, `sha2` (dev: `tempfile`).
+- **`fetch`는 `curl`에 위임한다.** 바이너리에 TLS 스택을 넣지 않기 위함이다. 네트워크를 쓰는
+  유일한 커맨드이며, 나머지 분석은 로컬 파일만 읽는다.
 - **Polars 기능 플래그 주의**: `default-features = false`로 쓰되 `new_streaming`을 **반드시 포함**한다.
   Polars 0.53에서 인메모리 엔진의 `group_by`는 새 스트리밍 실행기를 요구하며,
   플래그가 없으면 `get_streaming_executor_builder() failed`로 **런타임 패닉**한다

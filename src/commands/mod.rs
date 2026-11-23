@@ -3,10 +3,13 @@
 
 pub mod cost;
 pub mod failures;
+pub mod fetch;
 pub mod items;
 pub mod report;
+pub mod snapshot;
 pub mod summary;
 pub mod track_compare;
+pub mod trend;
 
 use anyhow::Result;
 use polars::prelude::*;

@@ -95,3 +95,60 @@ fn failures_separate_infrastructure() {
     assert_eq!(rows[0]["cells"], "2");
     assert_eq!(rows[1]["cells"], "7");
 }
+
+#[test]
+fn snapshot_writes_a_trendable_file() {
+    let dir = tempfile::tempdir().unwrap();
+    let dest = dir.path().join("snap.json");
+    let text = run(&["snapshot", "--dest", dest.to_str().unwrap()]);
+    assert!(text.contains("Written snapshot"));
+    assert!(dest.exists(), "snapshot file was not written");
+
+    // With one snapshot, trend says there is nothing to compare.
+    let text = run(&["trend", "--snapshot-dir", dir.path().to_str().unwrap()]);
+    assert!(text.contains("only one snapshot"), "unexpected:\n{text}");
+}
+
+#[test]
+fn trend_reports_deltas_between_snapshots() {
+    let dir = tempfile::tempdir().unwrap();
+    let snap = |at: &str, cells: i64, cost: f64, unsolved: i64| {
+        serde_json::json!({
+            "schema": "mbx/snapshot/v1",
+            "captured_at": at,
+            "source_sha256": "0".repeat(64),
+            "source_bytes": 1,
+            "cells": cells,
+            "arms": 3,
+            "items": 3,
+            "total_cost": cost,
+            "total_out": 0,
+            "total_reasoning": 0,
+            "tool_calls": 0,
+            "tool_errors": 0,
+            "tool_timeouts": 0,
+            "unsolved_items": unsolved,
+            "status": {"done": cells},
+            "klass": {"wrong": cells},
+            "track": {"T1": cells}
+        })
+    };
+    std::fs::write(
+        dir.path().join("a.json"),
+        serde_json::to_string(&snap("2026-01-01T00:00:00Z", 100, 10.0, 5)).unwrap(),
+    )
+    .unwrap();
+    std::fs::write(
+        dir.path().join("b.json"),
+        serde_json::to_string(&snap("2026-02-01T00:00:00Z", 130, 12.5, 3)).unwrap(),
+    )
+    .unwrap();
+
+    let text = run(&["trend", "--snapshot-dir", dir.path().to_str().unwrap()]);
+    assert!(text.contains("Snapshot timeline"));
+    assert!(text.contains("30"), "expected a +30 cell delta:\n{text}");
+    assert!(
+        text.contains("-2"),
+        "expected an unsolved delta of -2:\n{text}"
+    );
+}

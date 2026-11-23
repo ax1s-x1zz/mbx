@@ -40,6 +40,9 @@ The dataset already contains the answer — it just has no reading tool:
 ## Commands
 
 ```sh
+# download a snapshot with curl and record its SHA-256 (the only networked command)
+mbx fetch
+
 # dataset shape + status/class/track distributions
 mbx summary
 
@@ -60,6 +63,10 @@ mbx track-compare
 # one combined document
 mbx report --format md --out report.md
 mbx report --format json --out report.json
+
+# write a compact aggregate snapshot, then compare readings over time
+mbx snapshot --dest snapshots/2026-11-23.json
+mbx trend --snapshot-dir snapshots
 ```
 
 Global flags: `--data <path>` (default `cells.json`), `--format human|md|json`,
@@ -71,11 +78,16 @@ Global flags: `--data <path>` (default `cells.json`), `--format human|md|json`,
 curl -sSL -o cells.json https://mathbench.ai/ko/cells.json
 ```
 
+`mbx fetch` does the same thing and prints the resulting SHA-256. It delegates the
+transfer to `curl` on purpose, so the binary carries no TLS stack; nothing else in
+`mbx` touches the network.
+
 ## Status
 
-`v0.1.0` — `summary`, `failures`, `cost`, `items`, `track-compare`, `report`.
-Implemented on Polars `LazyFrame`s. `fetch` and snapshot `trend` are on the
-queue (`NEXT.md`).
+`v0.1.1` — `fetch`, `summary`, `failures`, `cost`, `items`, `track-compare`,
+`report`, `snapshot`, `trend`. Aggregation runs on Polars `LazyFrame`s. The
+snapshot/trend pair compares readings over time without ever storing the dataset:
+a snapshot holds only aggregates, so it is safe to keep and diff.
 
 ## Layout
 
@@ -84,6 +96,7 @@ src/
 ├── main.rs            # clap CLI
 ├── data.rs            # cells.json -> Polars DataFrame (+ sha256 provenance)
 ├── stats.rs           # group-by helpers, formatting
+├── snap.rs            # compact aggregate snapshot (no dataset) + timeline
 ├── table.rs           # human / Markdown / JSON rendering
 ├── report.rs          # report assembly + disclaimer
 └── commands/          # one module per subcommand

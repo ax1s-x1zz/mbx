@@ -4,6 +4,7 @@
 mod commands;
 mod data;
 mod report;
+mod snap;
 mod stats;
 mod table;
 
@@ -12,6 +13,7 @@ use std::path::PathBuf;
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
 
+use crate::data::Snapshot;
 use crate::report::{Format, Report};
 
 #[derive(Parser)]
@@ -40,6 +42,16 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Download a `cells.json` snapshot with curl and record its SHA-256.
+    Fetch {
+        /// URL to download.
+        #[arg(long, default_value = "https://mathbench.ai/ko/cells.json")]
+        url: String,
+        /// Where to write the dataset.
+        #[arg(long, default_value = "cells.json")]
+        dest: PathBuf,
+    },
+
     /// Dataset shape and the distribution of outcomes.
     Summary,
 
@@ -72,24 +84,43 @@ enum Command {
 
     /// One combined document (summary + failures + cost + track-compare).
     Report,
+
+    /// Write a compact aggregate snapshot for `trend`.
+    Snapshot {
+        /// Where to write the snapshot JSON.
+        #[arg(long, default_value = "snapshots/snapshot.json")]
+        dest: PathBuf,
+    },
+
+    /// Compare the snapshots in a directory over time.
+    Trend {
+        /// Directory holding `mbx snapshot` JSON files.
+        #[arg(long, default_value = "snapshots")]
+        snapshot_dir: PathBuf,
+    },
 }
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
     let format = Format::parse(&cli.format)?;
 
-    let snapshot = data::load(&cli.data)
-        .with_context(|| format!("loading dataset from {}", cli.data.display()))?;
-
+    // `fetch` and `trend` do not read the dataset; the rest do.
     let report: Report = match cli.command {
-        Command::Summary => commands::summary::run(&snapshot)?,
-        Command::Failures { track } => commands::failures::run(&snapshot, track.as_deref())?,
-        Command::Cost { sort } => {
-            commands::cost::run(&snapshot, commands::cost::SortKey::parse(&sort)?)?
+        Command::Fetch { url, dest } => commands::fetch::run(&url, &dest)?,
+        Command::Trend { snapshot_dir } => commands::trend::run(&snapshot_dir)?,
+        Command::Snapshot { dest } => commands::snapshot::run(&load(&cli.data)?, &dest)?,
+        Command::Summary => commands::summary::run(&load(&cli.data)?)?,
+        Command::Failures { track } => {
+            commands::failures::run(&load(&cli.data)?, track.as_deref())?
         }
-        Command::Items { unsolved, limit } => commands::items::run(&snapshot, unsolved, limit)?,
-        Command::TrackCompare => commands::track_compare::run(&snapshot)?,
-        Command::Report => commands::report::run(&snapshot)?,
+        Command::Cost { sort } => {
+            commands::cost::run(&load(&cli.data)?, commands::cost::SortKey::parse(&sort)?)?
+        }
+        Command::Items { unsolved, limit } => {
+            commands::items::run(&load(&cli.data)?, unsolved, limit)?
+        }
+        Command::TrackCompare => commands::track_compare::run(&load(&cli.data)?)?,
+        Command::Report => commands::report::run(&load(&cli.data)?)?,
     };
 
     let rendered = report.render(format);
@@ -102,4 +133,8 @@ fn main() -> Result<()> {
         None => print!("{rendered}"),
     }
     Ok(())
+}
+
+fn load(path: &std::path::Path) -> Result<Snapshot> {
+    data::load(path).with_context(|| format!("loading dataset from {}", path.display()))
 }
