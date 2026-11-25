@@ -120,6 +120,19 @@ fn failures_separate_infrastructure() {
 }
 
 #[test]
+fn items_track_filter_limits_scope() {
+    let doc = json(&["items", "--track", "T4", "--limit", "100"]);
+    let section = &doc["sections"][0];
+    let rows = section["rows"].as_array().unwrap();
+    assert_eq!(rows.len(), 1, "the fixture has one T4 item");
+    assert_eq!(rows[0]["track"], "T4");
+    assert!(
+        section["note"].as_str().unwrap().contains("in scope"),
+        "the note should state the filtered scope"
+    );
+}
+
+#[test]
 fn snapshot_writes_a_trendable_file() {
     let dir = tempfile::tempdir().unwrap();
     let dest = dir.path().join("snap.json");

@@ -57,6 +57,9 @@ mbx cost --sort cost-per-cell
 # items no arm solved
 mbx items --unsolved --limit 100
 
+# restrict items to a track and a difficulty floor
+mbx items --track T4 --min-difficulty 9
+
 # short-answer (T1) vs Lean (T4) per arm
 mbx track-compare
 

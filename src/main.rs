@@ -77,6 +77,12 @@ enum Command {
         /// Maximum number of rows to print.
         #[arg(long, default_value_t = 50)]
         limit: usize,
+        /// Restrict to one track (T1 = short answer, T4 = Lean).
+        #[arg(long)]
+        track: Option<String>,
+        /// Only items with `difficulty >= N`.
+        #[arg(long)]
+        min_difficulty: Option<f64>,
     },
 
     /// Compare short-answer (T1) and Lean (T4) mean scores per arm.
@@ -116,9 +122,18 @@ fn main() -> Result<()> {
         Command::Cost { sort } => {
             commands::cost::run(&load(&cli.data)?, commands::cost::SortKey::parse(&sort)?)?
         }
-        Command::Items { unsolved, limit } => {
-            commands::items::run(&load(&cli.data)?, unsolved, limit)?
-        }
+        Command::Items {
+            unsolved,
+            limit,
+            track,
+            min_difficulty,
+        } => commands::items::run(
+            &load(&cli.data)?,
+            unsolved,
+            limit,
+            track.as_deref(),
+            min_difficulty,
+        )?,
         Command::TrackCompare => commands::track_compare::run(&load(&cli.data)?)?,
         Command::Report => commands::report::run(&load(&cli.data)?)?,
     };

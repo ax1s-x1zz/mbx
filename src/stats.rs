@@ -8,9 +8,15 @@ use anyhow::Result;
 use polars::prelude::*;
 
 /// Read a string cell, rendering nulls as the empty string.
+///
+/// Polars returns `StringOwned` rather than `String` for values that are not
+/// borrowed from the original chunk (for example after a filter), so both
+/// variants must be handled: falling through to `Display` would print the value
+/// with surrounding quotes.
 pub fn get_str(df: &DataFrame, column: &str, i: usize) -> String {
     match df.column(column).ok().and_then(|c| c.get(i).ok()) {
         Some(AnyValue::String(s)) => s.to_string(),
+        Some(AnyValue::StringOwned(s)) => s.to_string(),
         Some(AnyValue::Null) | None => String::new(),
         Some(v) => format!("{v}"),
     }

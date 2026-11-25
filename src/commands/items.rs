@@ -19,23 +19,34 @@ struct ItemRow {
     cells: i64,
 }
 
-pub fn run(s: &Snapshot, unsolved_only: bool, limit: usize) -> Result<Report> {
-    let g =
-        s.df.clone()
-            .lazy()
-            .group_by([
-                col("item_id"),
-                col("item_title"),
-                col("track"),
-                col("difficulty"),
-            ])
-            .agg([
-                col("score").sum().alias("score_sum"),
-                col("score").max().alias("score_max"),
-                col("score").mean().alias("mean_score"),
-                len().alias("cells"),
-            ])
-            .collect()?;
+pub fn run(
+    s: &Snapshot,
+    unsolved_only: bool,
+    limit: usize,
+    track: Option<&str>,
+    min_difficulty: Option<f64>,
+) -> Result<Report> {
+    let mut lf = s.df.clone().lazy();
+    if let Some(t) = track {
+        lf = lf.filter(col("track").eq(lit(t.to_string())));
+    }
+    if let Some(d) = min_difficulty {
+        lf = lf.filter(col("difficulty").gt_eq(lit(d)));
+    }
+    let g = lf
+        .group_by([
+            col("item_id"),
+            col("item_title"),
+            col("track"),
+            col("difficulty"),
+        ])
+        .agg([
+            col("score").sum().alias("score_sum"),
+            col("score").max().alias("score_max"),
+            col("score").mean().alias("mean_score"),
+            len().alias("cells"),
+        ])
+        .collect()?;
 
     let mut rows: Vec<ItemRow> = (0..g.height())
         .map(|i| ItemRow {
@@ -51,6 +62,7 @@ pub fn run(s: &Snapshot, unsolved_only: bool, limit: usize) -> Result<Report> {
         .collect();
 
     let unsolved_count = rows.iter().filter(|r| r.score_max == 0).count();
+    let in_scope = rows.len();
     if unsolved_only {
         rows.retain(|r| r.score_max == 0);
     }
@@ -81,10 +93,19 @@ pub fn run(s: &Snapshot, unsolved_only: bool, limit: usize) -> Result<Report> {
         ]);
     }
 
+    let scope = if in_scope == s.items {
+        format!("{} items", fmt_i64(s.items as i64))
+    } else {
+        format!(
+            "{} items in scope (of {} total)",
+            fmt_i64(in_scope as i64),
+            fmt_i64(s.items as i64)
+        )
+    };
     let note = format!(
-        "{} of {} items have `score_max = 0` (no arm scored). Showing {} row(s).",
+        "{} of {} have `score_max = 0` (no arm scored). Showing {} row(s).",
         fmt_i64(unsolved_count as i64),
-        fmt_i64(s.items as i64),
+        scope,
         shown
     );
     let title = if unsolved_only {
