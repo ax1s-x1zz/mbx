@@ -1,0 +1,37 @@
+{
+  "schema": "mbx/snapshot/v1",
+  "captured_at": "2026-11-25T05:56:55Z",
+  "source_sha256": "45c2dc82cf803d8d43931060c4dbda5f0dfd1933569f3116f9d910c39a92b24c",
+  "source_bytes": 59426319,
+  "cells": 65400,
+  "arms": 109,
+  "items": 600,
+  "total_cost": 126291.64873599951,
+  "total_out": 8557882035,
+  "total_reasoning": 5604433681,
+  "tool_calls": 3055680,
+  "tool_errors": 263895,
+  "tool_timeouts": 135652,
+  "unsolved_items": 153,
+  "status": {
+    "(null)": 417,
+    "context_exhausted": 4294,
+    "done": 50365,
+    "harness_invalid": 5,
+    "measure_excluded": 9860,
+    "model_context_limit": 371,
+    "refused": 88
+  },
+  "klass": {
+    "excluded": 9860,
+    "full": 18169,
+    "na": 417,
+    "refused": 88,
+    "void": 5,
+    "wrong": 36861
+  },
+  "track": {
+    "T1": 40875,
+    "T4": 24525
+  }
+}

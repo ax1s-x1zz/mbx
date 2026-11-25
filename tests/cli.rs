@@ -61,6 +61,29 @@ fn every_report_carries_the_disclaimer() {
 }
 
 #[test]
+fn html_report_is_a_document() {
+    let text = run(&["--format", "html", "report"]);
+    assert!(text.starts_with("<!doctype html>"), "not an html document");
+    assert!(text.trim_end().ends_with("</html>"));
+    assert!(text.contains("<table>"));
+    assert!(text.contains("Read-only analysis"));
+}
+
+#[test]
+fn failures_include_failed_tool_calls() {
+    let doc = json(&["failures"]);
+    let sections = doc["sections"].as_array().unwrap();
+    let section = sections
+        .iter()
+        .find(|s| s["title"] == "Failed tool calls")
+        .expect("missing failed-calls section");
+    let rows = section["rows"].as_array().unwrap();
+    // the fixture sets failed_calls on exactly one cell (A|I2, n = 2)
+    assert_eq!(rows[0]["value"], "1", "one cell has failed calls");
+    assert_eq!(rows[2]["value"], "2", "two failed calls in total");
+}
+
+#[test]
 fn unsolved_items_are_counted() {
     let text = run(&["items", "--unsolved"]);
     assert!(

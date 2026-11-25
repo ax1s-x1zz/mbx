@@ -58,6 +58,8 @@ struct RawCell {
 #[derive(Debug, Deserialize)]
 struct FailedCalls {
     n: i64,
+    wall_s: Option<f64>,
+    cost: Option<f64>,
 }
 
 /// A loaded snapshot: the frame plus the facts needed to state *which* file
@@ -134,6 +136,8 @@ pub fn load(path: &Path) -> Result<Snapshot> {
     let mut provenance = Vec::with_capacity(cells);
     let mut response_models = Vec::with_capacity(cells);
     let mut failed_calls_n = Vec::with_capacity(cells);
+    let mut failed_calls_wall_s = Vec::with_capacity(cells);
+    let mut failed_calls_cost = Vec::with_capacity(cells);
     let mut excluded = Vec::with_capacity(cells);
 
     for (k, c) in &map {
@@ -172,6 +176,8 @@ pub fn load(path: &Path) -> Result<Snapshot> {
         provenance.push(c.provenance.clone());
         response_models.push(c.response_models.as_ref().map(|v| v.join(";")));
         failed_calls_n.push(c.failed_calls.as_ref().map(|f| f.n));
+        failed_calls_wall_s.push(c.failed_calls.as_ref().and_then(|f| f.wall_s));
+        failed_calls_cost.push(c.failed_calls.as_ref().and_then(|f| f.cost));
         excluded.push(c.excluded);
     }
 
@@ -211,6 +217,14 @@ pub fn load(path: &Path) -> Result<Snapshot> {
         Series::new(PlSmallStr::from_static("provenance"), provenance),
         Series::new(PlSmallStr::from_static("response_models"), response_models),
         Series::new(PlSmallStr::from_static("failed_calls_n"), failed_calls_n),
+        Series::new(
+            PlSmallStr::from_static("failed_calls_wall_s"),
+            failed_calls_wall_s,
+        ),
+        Series::new(
+            PlSmallStr::from_static("failed_calls_cost"),
+            failed_calls_cost,
+        ),
         Series::new(PlSmallStr::from_static("excluded"), excluded),
     ];
 

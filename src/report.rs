@@ -106,6 +106,7 @@ pub enum Format {
     Human,
     Markdown,
     Json,
+    Html,
 }
 
 impl Format {
@@ -114,7 +115,8 @@ impl Format {
             "human" | "text" | "table" => Ok(Format::Human),
             "md" | "markdown" => Ok(Format::Markdown),
             "json" => Ok(Format::Json),
-            other => anyhow::bail!("unknown format `{other}` (expected human|md|json)"),
+            "html" => Ok(Format::Html),
+            other => anyhow::bail!("unknown format `{other}` (expected human|md|json|html)"),
         }
     }
 }
@@ -130,8 +132,77 @@ impl Report {
                 s.push('\n');
                 s
             }
+            Format::Html => self.html(),
         }
     }
+
+    /// A standalone HTML document. Every cell is escaped; nothing is injected.
+    pub fn html(&self) -> String {
+        let mut out = String::new();
+        out.push_str("<!doctype html>\n<html lang=\"en\">\n<head>\n");
+        out.push_str("<meta charset=\"utf-8\">\n");
+        out.push_str("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+        out.push_str(&format!("<title>{}</title>\n", escape(&self.title)));
+        out.push_str(
+            "<style>\n\
+             body{font-family:system-ui,-apple-system,Segoe UI,sans-serif;margin:2rem;line-height:1.45;color:#111}\n\
+             h1{font-size:1.4rem} h2{font-size:1.1rem;margin-top:2rem}\n\
+             .prov{color:#555;font-size:.85rem;word-break:break-all}\n\
+             table{border-collapse:collapse;margin:.5rem 0 1rem;font-size:.9rem}\n\
+             th,td{border:1px solid #ddd;padding:.25rem .5rem;text-align:left;vertical-align:top}\n\
+             th{background:#f4f4f4}\n\
+             tr:nth-child(even) td{background:#fafafa}\n\
+             .note{color:#555;font-size:.85rem} .disclaimer{color:#555;font-size:.85rem;margin-top:2rem;border-top:1px solid #ddd;padding-top:.75rem}\n\
+             </style>\n</head>\n<body>\n",
+        );
+        out.push_str(&format!("<h1>{}</h1>\n", escape(&self.title)));
+        out.push_str(&format!(
+            "<p class=\"prov\">{}</p>\n",
+            escape(&self.provenance)
+        ));
+
+        for section in &self.sections {
+            out.push_str(&format!("<h2>{}</h2>\n", escape(&section.title)));
+            out.push_str("<table>\n<thead><tr>");
+            for h in &section.table.headers {
+                out.push_str(&format!("<th>{}</th>", escape(h)));
+            }
+            out.push_str("</tr></thead>\n<tbody>\n");
+            for row in &section.table.rows {
+                out.push_str("<tr>");
+                for cell in row {
+                    out.push_str(&format!("<td>{}</td>", escape(cell)));
+                }
+                out.push_str("</tr>\n");
+            }
+            out.push_str("</tbody>\n</table>\n");
+            if let Some(note) = &section.note {
+                out.push_str(&format!("<p class=\"note\">{}</p>\n", escape(note)));
+            }
+        }
+
+        out.push_str(&format!(
+            "<p class=\"disclaimer\">{}</p>\n</body>\n</html>\n",
+            escape(DISCLAIMER)
+        ));
+        out
+    }
+}
+
+/// Minimal HTML escaping for text and attribute values.
+fn escape(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    for c in s.chars() {
+        match c {
+            '&' => out.push_str("&amp;"),
+            '<' => out.push_str("&lt;"),
+            '>' => out.push_str("&gt;"),
+            '"' => out.push_str("&quot;"),
+            '\'' => out.push_str("&#39;"),
+            _ => out.push(c),
+        }
+    }
+    out
 }
 
 #[cfg(test)]
@@ -149,14 +220,29 @@ mod tests {
     #[test]
     fn all_formats_carry_disclaimer() {
         let r = sample();
-        for f in [Format::Human, Format::Markdown, Format::Json] {
+        for f in [Format::Human, Format::Markdown, Format::Json, Format::Html] {
             assert!(r.render(f).contains("Read-only analysis"));
         }
+    }
+
+    #[test]
+    fn html_is_a_document_with_a_table() {
+        let html = sample().render(Format::Html);
+        assert!(html.starts_with("<!doctype html>"));
+        assert!(html.trim_end().ends_with("</html>"));
+        assert!(html.contains("<table>"));
+    }
+
+    #[test]
+    fn escape_neutralises_markup() {
+        assert_eq!(escape("<b>&\"'"), "&lt;b&gt;&amp;&quot;&#39;");
+        assert_eq!(escape("plain"), "plain");
     }
 
     #[test]
     fn format_parse_rejects_unknown() {
         assert!(Format::parse("xml").is_err());
         assert_eq!(Format::parse("md").unwrap(), Format::Markdown);
+        assert_eq!(Format::parse("html").unwrap(), Format::Html);
     }
 }

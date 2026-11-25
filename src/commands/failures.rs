@@ -25,8 +25,45 @@ pub fn run(s: &Snapshot, track: Option<&str>) -> Result<Report> {
     report.push(distribution(&df, "By class (klass)", "klass", total)?);
     report.push(distribution(&df, "By status", "status", total)?);
     report.push(infra_summary(&df, total)?);
+    report.push(failed_tool_calls(&df, total)?);
 
     Ok(report)
+}
+
+/// The published `failed_calls` object records tool calls that did not return,
+/// with their own wall time and cost. It is a harness signal: those calls are not
+/// answers, and their cost is spent without producing one.
+fn failed_tool_calls(df: &polars::prelude::DataFrame, total: i64) -> Result<Section> {
+    use crate::stats::{fmt_f64, sum_f64, sum_i64};
+    use polars::prelude::*;
+
+    let with = df
+        .clone()
+        .lazy()
+        .filter(col("failed_calls_n").is_not_null())
+        .collect()?;
+    let cells_with = with.height() as i64;
+    let calls = sum_i64(&with, "failed_calls_n");
+    let wall_s = sum_f64(&with, "failed_calls_wall_s");
+    let cost = sum_f64(&with, "failed_calls_cost");
+
+    let mut t = Table::new(vec!["metric".into(), "value".into()]);
+    t.push(vec!["cells with failed calls".into(), fmt_i64(cells_with)]);
+    t.push(vec!["share of cells (pct)".into(), pct(cells_with, total)]);
+    t.push(vec!["failed calls (total)".into(), fmt_i64(calls)]);
+    t.push(vec![
+        "failed-call wall time (h)".into(),
+        fmt_f64(Some(wall_s / 3600.0), 1),
+    ]);
+    t.push(vec![
+        "failed-call cost (USD)".into(),
+        fmt_f64(Some(cost), 2),
+    ]);
+
+    let note = "`failed_calls` counts tool calls that did not return, as published. \
+These are harness/tooling events, not model capability, and their cost produces no answer."
+        .to_string();
+    Ok(Section::new("Failed tool calls", t).with_note(note))
 }
 
 fn distribution(
