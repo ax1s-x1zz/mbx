@@ -16,7 +16,9 @@ The report embeds the source path, byte size and SHA-256 of the snapshot it was
 computed from. The site updates, so treat the numbers as snapshot-bound and do
 not quote them as fixed values.
 
-`trend-example.md` compares **three** real readings (2026-11-17, 11-23, 11-25) and
-shows the dataset moving: 99 → 108 → 109 arms, 59,400 → 64,800 → 65,400 cells, and
-167 → 153 → 153 unsolved items. The inputs under `trend/` are aggregate snapshots
+`trend-example.md` compares **four** real readings (2026-11-17, 11-23, 11-25,
+12-03) and shows the dataset moving: 99 → 108 → 109 → 116 arms, 59,400 → 64,800 →
+65,400 → 81,200 cells, and 167 → 153 → 153 → 198 unsolved items. The 2026-12-03
+reading also grew the **item count** from 600 to 700, the first time the benchmark
+added items between readings. The inputs under `trend/` are aggregate snapshots
 (`mbx snapshot`), not the dataset — they hold no per-cell data and are safe to keep.
