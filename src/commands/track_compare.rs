@@ -49,11 +49,14 @@ pub fn run(s: &Snapshot) -> Result<Report> {
         })
         .collect();
 
-    // Largest Lean-minus-short-answer gap first.
+    // Largest Lean-minus-short-answer gap first. The input is already arm-sorted,
+    // but the arm id is kept as an explicit final tiebreaker so ties on `delta`
+    // never depend on that.
     rows.sort_by(|a, b| {
         b.delta
             .unwrap_or(f64::NEG_INFINITY)
             .total_cmp(&a.delta.unwrap_or(f64::NEG_INFINITY))
+            .then_with(|| a.arm.cmp(&b.arm))
     });
 
     let mut t = Table::new(vec![

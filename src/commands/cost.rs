@@ -82,12 +82,7 @@ pub fn run(s: &Snapshot, sort: SortKey) -> Result<Report> {
         })
         .collect();
 
-    match sort {
-        SortKey::ScorePerUsd => rows.sort_by(|a, b| cmp_desc(a.score_per_usd, b.score_per_usd)),
-        SortKey::Cost => rows.sort_by(|a, b| b.cost_sum.total_cmp(&a.cost_sum)),
-        SortKey::Score => rows.sort_by_key(|r| std::cmp::Reverse(r.score_sum)),
-        SortKey::CostPerCell => rows.sort_by(|a, b| cmp_desc(a.cost_per_cell, b.cost_per_cell)),
-    }
+    sort_rows(&mut rows, sort);
 
     let mut t = Table::new(vec![
         "arm".into(),
@@ -125,11 +120,90 @@ are derived from the published `cost` field. An arm with `score/usd = -` spent n
     Ok(report)
 }
 
+/// Sort the per-arm rows. The arm id is a deterministic final tiebreaker:
+/// `group_by` row order is not stable, and arms with no recorded cost all compare
+/// equal on `score/usd`, so without it the published report is not reproducible.
+fn sort_rows(rows: &mut [Row], sort: SortKey) {
+    match sort {
+        SortKey::ScorePerUsd => rows.sort_by(|a, b| {
+            cmp_desc(a.score_per_usd, b.score_per_usd).then_with(|| a.arm.cmp(&b.arm))
+        }),
+        SortKey::Cost => rows.sort_by(|a, b| {
+            b.cost_sum
+                .total_cmp(&a.cost_sum)
+                .then_with(|| a.arm.cmp(&b.arm))
+        }),
+        SortKey::Score => rows.sort_by(|a, b| {
+            b.score_sum
+                .cmp(&a.score_sum)
+                .then_with(|| a.arm.cmp(&b.arm))
+        }),
+        SortKey::CostPerCell => rows.sort_by(|a, b| {
+            cmp_desc(a.cost_per_cell, b.cost_per_cell).then_with(|| a.arm.cmp(&b.arm))
+        }),
+    }
+}
+
 fn cmp_desc(a: Option<f64>, b: Option<f64>) -> std::cmp::Ordering {
     match (a, b) {
         (Some(x), Some(y)) => y.total_cmp(&x),
         (Some(_), None) => std::cmp::Ordering::Less,
         (None, Some(_)) => std::cmp::Ordering::Greater,
         (None, None) => std::cmp::Ordering::Equal,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(arm: &str, score_sum: i64, cost_sum: f64, cells: i64) -> Row {
+        Row {
+            arm: arm.into(),
+            name: String::new(),
+            vendor: String::new(),
+            cells,
+            score_sum,
+            cost_sum,
+            mean_score: None,
+            score_per_usd: if cost_sum > 0.0 {
+                Some(score_sum as f64 / cost_sum)
+            } else {
+                None
+            },
+            cost_per_cell: if cells > 0 {
+                Some(cost_sum / cells as f64)
+            } else {
+                None
+            },
+        }
+    }
+
+    fn arms(rows: &[Row]) -> Vec<&str> {
+        rows.iter().map(|r| r.arm.as_str()).collect()
+    }
+
+    #[test]
+    fn cost_sort_breaks_ties_by_arm_id() {
+        // Three zero-cost arms compare equal on `score/usd`; the order must not
+        // depend on the (unstable) `group_by` row order.
+        let mut rows = vec![
+            row("c", 0, 0.0, 1),
+            row("a", 0, 0.0, 1),
+            row("b", 0, 0.0, 1),
+        ];
+        sort_rows(&mut rows, SortKey::ScorePerUsd);
+        assert_eq!(arms(&rows), ["a", "b", "c"]);
+    }
+
+    #[test]
+    fn cost_sort_places_costed_arms_before_costless() {
+        let mut rows = vec![row("z", 0, 0.0, 1), row("m", 1, 1.0, 1)];
+        sort_rows(&mut rows, SortKey::ScorePerUsd);
+        assert_eq!(
+            arms(&rows),
+            ["m", "z"],
+            "an arm with recorded cost sorts above one without"
+        );
     }
 }

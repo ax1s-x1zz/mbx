@@ -1,6 +1,6 @@
 # MathBench report
 
-`source: /tmp/opencode/cells-dec.json · 74489031 bytes · sha256 afb6992a1135f033 · 81200 cells · 116 arms · 700 items`
+`source: cells.json · 74489031 bytes · sha256 afb6992a1135f033 · 81200 cells · 116 arms · 700 items`
 
 ## Overview
 
@@ -166,51 +166,51 @@
 | kimi | Kimi K3 | Moonshot | 700 | 237 | 0.339 | 8364.92 | 0.028 | 11.9499 |
 | grok47 | Grok 4.7 | xAI | 700 | 186 | 0.309 | 6906.94 | 0.027 | 9.8671 |
 | muse-wonder | Muse Wonder | Meta | 700 | 295 | 0.421 | 13801.62 | 0.021 | 19.7166 |
-| param2-17b-think | Param2 Thinking | BharatGen | 700 | 7 | 0.018 | 0.00 | - | 0.0000 |
-| kolibri-1 | Kolibri-1 | Aleph Alpha | 700 | 81 | 0.203 | 0.00 | - | 0.0000 |
-| kexaone2 | K-EXAONE 2.0 | LG AI Research | 700 | 76 | 0.190 | 0.00 | - | 0.0000 |
-| openpangu-2.0-pro | openPangu-2.0-Pro | Huawei | 700 | 118 | 0.295 | 0.00 | - | 0.0000 |
-| flint | Flint | Recursive | 700 | 89 | 0.223 | 0.00 | - | 0.0000 |
-| ling-3.2-flash | Ling-3.2-flash | inclusionAI | 700 | 185 | 0.463 | 0.00 | - | 0.0000 |
-| llmjp4think | LLM-jp-4 Thinking | NII (LLM-jp) | 700 | 14 | 0.035 | 0.00 | - | 0.0000 |
-| maxwell-v1-flash | Maxwell-V1.0-Flash | Maxwell | 700 | 69 | 0.172 | 0.00 | - | 0.0000 |
-| gigachat35u | GigaChat 3.5 Ultra | Sber | 700 | 65 | 0.163 | 0.00 | - | 0.0000 |
-| k2horizon | K2 Horizon | MBZUAI IFM | 700 | 155 | 0.388 | 0.00 | - | 0.0000 |
-| nanbeige-4.3-33b | Nanbeige4.3 | BOSS Zhipin | 700 | 142 | 0.355 | 0.00 | - | 0.0000 |
-| kolibri-1.1 | Kolibri-1.1 | Aleph Alpha | 700 | 103 | 0.258 | 0.00 | - | 0.0000 |
-| gigachat4-708b | GigaChat 4 708B | Sber | 700 | 131 | 0.328 | 0.00 | - | 0.0000 |
-| nemotron-3-ultra-math-rl | Nemotron-3-Labs-Ultra-Math-RL | NVIDIA | 700 | 118 | 0.295 | 0.00 | - | 0.0000 |
-| kormo-web-11b | KORMo-Web-11B | KAIST MLP Lab | 700 | 5 | 0.013 | 0.00 | - | 0.0000 |
-| joyai-llm-flash | JoyAI-LLM-Flash | JD.com | 700 | 68 | 0.170 | 0.00 | - | 0.0000 |
-| raon-1-mini-preview | Raon-1 mini preview | KRAFTON | 700 | 108 | 0.270 | 0.00 | - | 0.0000 |
-| instella-moe-16b-a3b-think | Instella-MoE-16B-A3B-Think | AMD | 700 | 11 | 0.028 | 0.00 | - | 0.0000 |
-| dots3-note-preview | dots3-note Preview | Xiaohongshu | 700 | 134 | 0.335 | 0.00 | - | 0.0000 |
-| raon-1-mini | Raon-1 mini | KRAFTON | 700 | 113 | 0.282 | 0.00 | - | 0.0000 |
-| sarvam105b | Sarvam 105B | Sarvam AI | 700 | 69 | 0.172 | 0.00 | - | 0.0000 |
-| luciole23b | Luciole-Instruct-1.1 | OpenLLM France | 700 | 5 | 0.013 | 0.00 | - | 0.0000 |
-| leanstral-1.5 | Leanstral 1.5 | Mistral AI | 700 | 81 | 0.203 | 0.00 | - | 0.0000 |
-| kanana2-30b-think | Kanana-2 Thinking | Kakao | 700 | 9 | 0.022 | 0.00 | - | 0.0000 |
-| falcon-h1r-7b | Falcon-H1R | TII | 700 | 29 | 0.072 | 0.00 | - | 0.0000 |
-| minicpm5-2b | MiniCPM5 | ModelBest | 700 | 38 | 0.095 | 0.00 | - | 0.0000 |
-| nemotron35-super-vl | Nemotron 3.5 Super VL | NVIDIA | 700 | 139 | 0.347 | 0.00 | - | 0.0000 |
-| solaropen2 | Solar Open 2 | Upstage | 700 | 96 | 0.240 | 0.00 | - | 0.0000 |
-| openpangu-2.0-flash | openPangu-2.0-Flash | Huawei | 700 | 100 | 0.250 | 0.00 | - | 0.0000 |
-| xing4.1-preview | Xing4.1-Preview | China Telecom | 700 | 155 | 0.388 | 0.00 | - | 0.0000 |
-| gemma-4-31b | Gemma 4 31B | Google | 700 | 94 | 0.235 | 0.00 | - | 0.0000 |
-| kexaone25 | K-EXAONE 2.5 | LG AI Research | 700 | 159 | 0.395 | 0.00 | - | 0.0000 |
-| iquest-q1 | IQuest-Q1 | IQuest | 700 | 172 | 0.430 | 0.00 | - | 0.0000 |
 | axk2 | A.X K2 | SK Telecom | 700 | 109 | 0.273 | 0.00 | - | 0.0000 |
-| gravity30b | Gravity Preview | Trillion Labs | 700 | 25 | 0.062 | 0.00 | - | 0.0000 |
-| g9v3-39a5b | G9v3 | AI9Stars | 700 | 63 | 0.158 | 0.00 | - | 0.0000 |
-| hcxseed32t | HyperCLOVA X SEED Think | NAVER Cloud | 700 | 26 | 0.065 | 0.00 | - | 0.0000 |
-| granite-4.2-30b | Granite 4.2 | IBM | 700 | 71 | 0.177 | 0.00 | - | 0.0000 |
-| flint-v1.1 | Flint 1.1 | Recursive | 700 | 38 | 0.149 | 0.00 | - | 0.0000 |
-| lfm25-24b | LFM2.5 | Liquid AI | 700 | 50 | 0.125 | 0.00 | - | 0.0000 |
-| xing4.0-29b-a4b | Xing4.0 | China Telecom | 700 | 20 | 0.050 | 0.00 | - | 0.0000 |
-| mellum2.1-12b-a2.5b-thinking | Mellum2.1-12B-A2.5B-Thinking | JetBrains | 700 | 64 | 0.160 | 0.00 | - | 0.0000 |
-| motif3 | Motif 3 | Motif Technologies | 700 | 88 | 0.220 | 0.00 | - | 0.0000 |
-| llmjp41think | LLM-jp-4.1 Thinking | NII (LLM-jp) | 700 | 42 | 0.105 | 0.00 | - | 0.0000 |
 | beam-1.0 | Beam 1.0 | Reflection AI | 700 | 151 | 0.378 | 0.00 | - | 0.0000 |
+| dots3-note-preview | dots3-note Preview | Xiaohongshu | 700 | 134 | 0.335 | 0.00 | - | 0.0000 |
+| falcon-h1r-7b | Falcon-H1R | TII | 700 | 29 | 0.072 | 0.00 | - | 0.0000 |
+| flint | Flint | Recursive | 700 | 89 | 0.223 | 0.00 | - | 0.0000 |
+| flint-v1.1 | Flint 1.1 | Recursive | 700 | 38 | 0.149 | 0.00 | - | 0.0000 |
+| g9v3-39a5b | G9v3 | AI9Stars | 700 | 63 | 0.158 | 0.00 | - | 0.0000 |
+| gemma-4-31b | Gemma 4 31B | Google | 700 | 94 | 0.235 | 0.00 | - | 0.0000 |
+| gigachat35u | GigaChat 3.5 Ultra | Sber | 700 | 65 | 0.163 | 0.00 | - | 0.0000 |
+| gigachat4-708b | GigaChat 4 708B | Sber | 700 | 131 | 0.328 | 0.00 | - | 0.0000 |
+| granite-4.2-30b | Granite 4.2 | IBM | 700 | 71 | 0.177 | 0.00 | - | 0.0000 |
+| gravity30b | Gravity Preview | Trillion Labs | 700 | 25 | 0.062 | 0.00 | - | 0.0000 |
+| hcxseed32t | HyperCLOVA X SEED Think | NAVER Cloud | 700 | 26 | 0.065 | 0.00 | - | 0.0000 |
+| instella-moe-16b-a3b-think | Instella-MoE-16B-A3B-Think | AMD | 700 | 11 | 0.028 | 0.00 | - | 0.0000 |
+| iquest-q1 | IQuest-Q1 | IQuest | 700 | 172 | 0.430 | 0.00 | - | 0.0000 |
+| joyai-llm-flash | JoyAI-LLM-Flash | JD.com | 700 | 68 | 0.170 | 0.00 | - | 0.0000 |
+| k2horizon | K2 Horizon | MBZUAI IFM | 700 | 155 | 0.388 | 0.00 | - | 0.0000 |
+| kanana2-30b-think | Kanana-2 Thinking | Kakao | 700 | 9 | 0.022 | 0.00 | - | 0.0000 |
+| kexaone2 | K-EXAONE 2.0 | LG AI Research | 700 | 76 | 0.190 | 0.00 | - | 0.0000 |
+| kexaone25 | K-EXAONE 2.5 | LG AI Research | 700 | 159 | 0.395 | 0.00 | - | 0.0000 |
+| kolibri-1 | Kolibri-1 | Aleph Alpha | 700 | 81 | 0.203 | 0.00 | - | 0.0000 |
+| kolibri-1.1 | Kolibri-1.1 | Aleph Alpha | 700 | 103 | 0.258 | 0.00 | - | 0.0000 |
+| kormo-web-11b | KORMo-Web-11B | KAIST MLP Lab | 700 | 5 | 0.013 | 0.00 | - | 0.0000 |
+| leanstral-1.5 | Leanstral 1.5 | Mistral AI | 700 | 81 | 0.203 | 0.00 | - | 0.0000 |
+| lfm25-24b | LFM2.5 | Liquid AI | 700 | 50 | 0.125 | 0.00 | - | 0.0000 |
+| ling-3.2-flash | Ling-3.2-flash | inclusionAI | 700 | 185 | 0.463 | 0.00 | - | 0.0000 |
+| llmjp41think | LLM-jp-4.1 Thinking | NII (LLM-jp) | 700 | 42 | 0.105 | 0.00 | - | 0.0000 |
+| llmjp4think | LLM-jp-4 Thinking | NII (LLM-jp) | 700 | 14 | 0.035 | 0.00 | - | 0.0000 |
+| luciole23b | Luciole-Instruct-1.1 | OpenLLM France | 700 | 5 | 0.013 | 0.00 | - | 0.0000 |
+| maxwell-v1-flash | Maxwell-V1.0-Flash | Maxwell | 700 | 69 | 0.172 | 0.00 | - | 0.0000 |
+| mellum2.1-12b-a2.5b-thinking | Mellum2.1-12B-A2.5B-Thinking | JetBrains | 700 | 64 | 0.160 | 0.00 | - | 0.0000 |
+| minicpm5-2b | MiniCPM5 | ModelBest | 700 | 38 | 0.095 | 0.00 | - | 0.0000 |
+| motif3 | Motif 3 | Motif Technologies | 700 | 88 | 0.220 | 0.00 | - | 0.0000 |
+| nanbeige-4.3-33b | Nanbeige4.3 | BOSS Zhipin | 700 | 142 | 0.355 | 0.00 | - | 0.0000 |
+| nemotron-3-ultra-math-rl | Nemotron-3-Labs-Ultra-Math-RL | NVIDIA | 700 | 118 | 0.295 | 0.00 | - | 0.0000 |
+| nemotron35-super-vl | Nemotron 3.5 Super VL | NVIDIA | 700 | 139 | 0.347 | 0.00 | - | 0.0000 |
+| openpangu-2.0-flash | openPangu-2.0-Flash | Huawei | 700 | 100 | 0.250 | 0.00 | - | 0.0000 |
+| openpangu-2.0-pro | openPangu-2.0-Pro | Huawei | 700 | 118 | 0.295 | 0.00 | - | 0.0000 |
+| param2-17b-think | Param2 Thinking | BharatGen | 700 | 7 | 0.018 | 0.00 | - | 0.0000 |
+| raon-1-mini | Raon-1 mini | KRAFTON | 700 | 113 | 0.282 | 0.00 | - | 0.0000 |
+| raon-1-mini-preview | Raon-1 mini preview | KRAFTON | 700 | 108 | 0.270 | 0.00 | - | 0.0000 |
+| sarvam105b | Sarvam 105B | Sarvam AI | 700 | 69 | 0.172 | 0.00 | - | 0.0000 |
+| solaropen2 | Solar Open 2 | Upstage | 700 | 96 | 0.240 | 0.00 | - | 0.0000 |
+| xing4.0-29b-a4b | Xing4.0 | China Telecom | 700 | 20 | 0.050 | 0.00 | - | 0.0000 |
+| xing4.1-preview | Xing4.1-Preview | China Telecom | 700 | 155 | 0.388 | 0.00 | - | 0.0000 |
 
 `score` is the sum of published per-cell scores; `score/usd` and `usd/cell` are derived from the published `cost` field. An arm with `score/usd = -` spent no recorded cost.
 

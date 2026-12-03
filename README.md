@@ -118,3 +118,8 @@ cargo test
 
 The fixture in `tests/fixtures/cells_tiny.json` is **synthetic** (invented arms
 and items), so it can be committed without touching the real dataset's license.
+
+## License
+
+Apache-2.0. The dataset itself is not distributed here and its license is not
+claimed by this project.
